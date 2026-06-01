@@ -1,0 +1,85 @@
+{
+  "name": "Spanish Vocabulary",
+  "created": 1780345224547,
+  "stats": {
+    "correct": 20,
+    "wrong": 1
+  },
+  "cards": [
+    {
+      "front": "ayuda",
+      "back": "help",
+      "created": 1780345351696
+    },
+    {
+      "front": "necesitas",
+      "back": "need",
+      "created": 1780345366699
+    },
+    {
+      "front": "boleto",
+      "back": "ticket",
+      "created": 1780345377375
+    },
+    {
+      "front": "maleta",
+      "back": "suitcase",
+      "created": 1780345388500
+    },
+    {
+      "front": "fácil",
+      "back": "easy",
+      "created": 1780345566281
+    },
+    {
+      "front": "dónde",
+      "back": "where",
+      "created": 1780345582649
+    },
+    {
+      "front": "mexicano",
+      "back": "Mexican",
+      "created": 1780345598433
+    },
+    {
+      "front": "café",
+      "back": "coffee",
+      "created": 1780345612103
+    },
+    {
+      "front": "Quieres",
+      "back": "Do you want",
+      "created": 1780345662080
+    },
+    {
+      "front": "Yo no quiero",
+      "back": "I don't want",
+      "created": 1780345707881
+    },
+    {
+      "front": "azúcar",
+      "back": "sugar",
+      "created": 1780345873405
+    },
+    {
+      "front": "Quiere",
+      "back": "Does he want",
+      "created": 1780346005797
+    },
+    {
+      "front": "soy",
+      "back": "I am",
+      "created": 1780346080705
+    },
+    {
+      "front": "calle",
+      "back": "street",
+      "created": 1780346089800
+    },
+    {
+      "front": "cerrado",
+      "back": "closed",
+      "created": 1780346117267
+    }
+  ]
+}

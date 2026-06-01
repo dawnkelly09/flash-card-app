@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardex — A Study Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5efe2;
+    --paper-deep: #ebe2cf;
+    --ink: #1f1a14;
+    --ink-soft: #4a3f30;
+    --accent: #b8341e;
+    --accent-soft: #d4654e;
+    --gold: #a07a2c;
+    --green: #4a6b3a;
+    --rule: #c9bea6;
+    --shadow: rgba(31, 26, 20, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+    background-image:
+      radial-gradient(at 20% 10%, rgba(160, 122, 44, 0.06) 0%, transparent 50%),
+      radial-gradient(at 80% 90%, rgba(184, 52, 30, 0.05) 0%, transparent 50%);
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+  }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .brand {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 2.75rem;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .brand .accent {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .tagline {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-top: 0.4rem;
+  }
+
+  .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-align: right;
+  }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Section labels */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* Deck list */
+  .deck-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .deck-card {
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 180px;
+  }
+
+  .deck-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px var(--shadow);
+    border-color: var(--ink-soft);
+  }
+
+  .deck-card h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .deck-card .count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .deck-card .stats {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .deck-card .stats .correct { color: var(--green); }
+  .deck-card .stats .wrong { color: var(--accent); }
+
+  .deck-card .delete-btn {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px 8px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .deck-card:hover .delete-btn { opacity: 0.6; }
+  .deck-card .delete-btn:hover { opacity: 1; color: var(--accent); }
+
+  /* Buttons */
+  .btn {
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 500;
+    font-size: 0.9rem;
+    padding: 0.7rem 1.25rem;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.01em;
+  }
+
+  .btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: var(--paper);
+    border-color: var(--accent);
+  }
+
+  .btn-accent:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .btn-ghost {
+    border: none;
+    color: var(--ink-soft);
+    padding: 0.5rem 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .btn-ghost:hover {
+    background: transparent;
+    color: var(--accent);
+  }
+
+  .button-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  /* Forms */
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+
+  label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+    margin-bottom: 0.5rem;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    padding: 0.75rem 1rem;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 1rem;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--ink);
+    background: var(--paper);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 70px;
+    font-family: 'Fraunces', serif;
+  }
+
+  /* Card list (manage view) */
+  .card-list {
+    border-top: 1px solid var(--rule);
+  }
+
+  .card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 1.5rem;
+    padding: 1.1rem 0.5rem;
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+  }
+
+  .card-row .front {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+
+  .card-row .back {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 1rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--ink-soft);
+  }
+
+  .empty-state h2 {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Study view */
+  .study-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .study-progress {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--rule);
+    margin-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .flashcard {
+    perspective: 1500px;
+    height: 360px;
+    margin-bottom: 2rem;
+    cursor: pointer;
+  }
+
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.7s cubic-bezier(0.4, 0.0, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+
+  .flashcard.flipped .flashcard-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flashcard-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    box-shadow: 0 4px 20px var(--shadow);
+  }
+
+  .flashcard-face.back {
+    transform: rotateY(180deg);
+    background: var(--paper);
+  }
+
+  .face-label {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-soft);
+  }
+
+  .face-corner {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+  }
+
+  .card-content {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 2.5rem;
+    line-height: 1.2;
+    text-align: center;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    max-width: 90%;
+  }
+
+  .flashcard-face.back .card-content {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .flip-hint {
+    position: absolute;
+    bottom: 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+    opacity: 0.7;
+  }
+
+  .study-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .study-actions .btn {
+    min-width: 140px;
+    font-size: 1rem;
+    padding: 0.85rem 1.5rem;
+  }
+
+  .btn-wrong {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-wrong:hover {
+    background: var(--accent);
+    color: var(--paper);
+  }
+
+  .btn-right {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .btn-right:hover {
+    background: var(--green);
+    color: var(--paper);
+  }
+
+  /* Session complete */
+  .complete {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  .complete h2 {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .complete .summary {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .complete .summary strong { color: var(--ink); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 26, 20, 0.4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-backdrop.active { display: flex; animation: fadeIn 0.2s; }
+
+  .modal {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 2rem;
+    max-width: 480px;
+    width: 90%;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  }
+
+  .modal h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.75rem 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--ink);
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    max-width: calc(100% - 2rem);
+    text-align: center;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast.error {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .toast.ok {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .container { padding: 1.5rem 1rem 2rem; }
+    .brand { font-size: 2rem; }
+    .card-content { font-size: 1.75rem; }
+    .flashcard { height: 280px; }
+    .card-row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .study-actions { flex-direction: column; }
+    header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .meta { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div>
+      <div class="brand">Cardex<span class="accent">.</span></div>
+      <div class="tagline">A study companion, bound in browser</div>
+    </div>
+    <div class="meta" id="metaInfo">— decks · — cards</div>
+  </header>
+
+  <!-- DECK LIST VIEW -->
+  <div id="view-decks" class="view active">
+    <div class="section-label">Your Library</div>
+
+    <div class="button-row">
+      <button class="btn btn-primary" onclick="openNewDeckModal()">+ New Deck</button>
+      <button class="btn" onclick="exportData()">Export Backup</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">Import Backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+
+    <div id="deckGrid" class="deck-grid"></div>
+    <div id="deckEmpty" class="empty-state" style="display:none">
+      <h2>The shelves are empty</h2>
+      <p>Create your first deck to begin.</p>
+    </div>
+  </div>
+
+  <!-- DECK MANAGEMENT VIEW -->
+  <div id="view-manage" class="view">
+    <div class="toolbar">
+      <div>
+        <button class="btn-ghost" onclick="showDecks()">← Library</button>
+        <h2 style="font-family: 'Fraunces', serif; font-weight: 600; font-size: 2rem; margin-top: 0.5rem; letter-spacing: -0.01em;" id="manageTitle">Deck</h2>
+      </div>
+      <button class="btn btn-accent" id="studyBtn" onclick="startStudy()">Begin Study Session</button>
+    </div>
+
+    <div class="section-label">Add a Card</div>
+    <div style="background: var(--paper-deep); border: 1px solid var(--rule); padding: 1.5rem; margin-bottom: 2rem;">
+      <div class="form-group">
+        <label for="frontInput">Front (the prompt)</label>
+        <textarea id="frontInput" placeholder="e.g. la biblioteca"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="backInput">Back (the answer)</label>
+        <textarea id="backInput" placeholder="e.g. the library"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="addCard()">Add Card</button>
+    </div>
+
+    <div class="section-label" id="cardsLabel">Cards · 0</div>
+    <div id="cardList" class="card-list"></div>
+    <div id="cardEmpty" class="empty-state" style="display:none">
+      <h2>No cards yet</h2>
+      <p>Add your first card above.</p>
+    </div>
+  </div>
+
+  <!-- STUDY VIEW -->
+  <div id="view-study" class="view">
+    <div class="study-header">
+      <button class="btn-ghost" onclick="endStudy()">← End Session</button>
+      <div class="study-progress" id="studyProgress">— / —</div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div id="studyActive">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-inner">
+          <div class="flashcard-face front">
+            <div class="face-label">Front</div>
+            <div class="face-corner" id="cardCounter">—</div>
+            <div class="card-content" id="frontText">—</div>
+            <div class="flip-hint">click or press space to flip</div>
+          </div>
+          <div class="flashcard-face back">
+            <div class="face-label">Back</div>
+            <div class="face-corner">Verso</div>
+            <div class="card-content" id="backText">—</div>
+            <div class="flip-hint">mark your response below</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="study-actions">
+        <button class="btn btn-wrong" onclick="markCard(false)">✗ Got it wrong</button>
+        <button class="btn btn-right" onclick="markCard(true)">✓ Got it right</button>
+      </div>
+    </div>
+
+    <div id="studyComplete" class="complete" style="display:none">
+      <h2>Session complete.</h2>
+      <div class="summary" id="completeSummary"></div>
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <button class="btn" onclick="endStudy()">Back to Deck</button>
+        <button class="btn btn-primary" onclick="startStudy()">Study Again</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>CARDEX · LOCAL STUDY · v1.0</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- NEW DECK MODAL -->
+<div class="modal-backdrop" id="newDeckModal">
+  <div class="modal">
+    <h2>Create a new deck</h2>
+    <div class="form-group">
+      <label for="newDeckName">Deck name</label>
+      <input type="text" id="newDeckName" placeholder="e.g. French Verbs, Anatomy, Trivia">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeNewDeckModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createDeck()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA LAYER ────────────────────────────────────────────────────────
+let state = {
+  decks: {},          // slug → deck
+  currentDeckId: null, // = slug
+  studySession: null
+};
+
+let toastTimer = null;
+function showToast(message, kind = 'error') {
+  const el = document.getElementById('toast');
+  el.textContent = message;
+  el.classList.remove('error', 'ok');
+  el.classList.add(kind === 'ok' ? 'ok' : 'error', 'show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+async function api(path, options = {}) {
+  const opts = {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  };
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    let msg = `${res.status} ${res.statusText}`;
+    try {
+      const body = await res.json();
+      if (body && body.error) msg = body.error;
+    } catch {}
+    throw new Error(msg);
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+async function loadData() {
+  try {
+    const list = await api('/api/decks');
+    state.decks = {};
+    for (const d of list) state.decks[d.id] = d;
+  } catch (err) {
+    showToast('Could not load decks: ' + err.message);
+  }
+}
+
+// ─── VIEW SWITCHING ────────────────────────────────────────────────────
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+}
+
+function showDecks() {
+  state.currentDeckId = null;
+  renderDecks();
+  showView('decks');
+}
+
+function openDeck(id) {
+  state.currentDeckId = id;
+  renderManage();
+  showView('manage');
+}
+
+// ─── DECK LIST ─────────────────────────────────────────────────────────
+function renderDecks() {
+  const grid = document.getElementById('deckGrid');
+  const empty = document.getElementById('deckEmpty');
+  const decks = Object.values(state.decks).sort((a, b) => a.created - b.created);
+
+  if (decks.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = decks.map(d => `
+      <div class="deck-card" onclick="openDeck('${d.id}')">
+        <button class="delete-btn" onclick="event.stopPropagation(); deleteDeck('${d.id}')">✕</button>
+        <h3>${escapeHtml(d.name)}</h3>
+        <div class="count">${d.cards.length} card${d.cards.length === 1 ? '' : 's'}</div>
+        <div class="stats">
+          <span class="correct">✓ ${d.stats.correct}</span>
+          <span class="wrong">✗ ${d.stats.wrong}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Meta info
+  const totalCards = decks.reduce((s, d) => s + d.cards.length, 0);
+  document.getElementById('metaInfo').textContent =
+    `${decks.length} deck${decks.length === 1 ? '' : 's'} · ${totalCards} card${totalCards === 1 ? '' : 's'}`;
+}
+
+function openNewDeckModal() {
+  document.getElementById('newDeckName').value = '';
+  document.getElementById('newDeckModal').classList.add('active');
+  setTimeout(() => document.getElementById('newDeckName').focus(), 50);
+}
+
+function closeNewDeckModal() {
+  document.getElementById('newDeckModal').classList.remove('active');
+}
+
+async function createDeck() {
+  const name = document.getElementById('newDeckName').value.trim();
+  if (!name) return;
+  try {
+    const deck = await api('/api/decks', {
+      method: 'POST',
+      body: JSON.stringify({ name })
+    });
+    state.decks[deck.id] = deck;
+    closeNewDeckModal();
+    renderDecks();
+  } catch (err) {
+    showToast('Could not create deck: ' + err.message);
+  }
+}
+
+async function deleteDeck(id) {
+  const deck = state.decks[id];
+  if (!deck) return;
+  if (!confirm(`Delete "${deck.name}" and all its cards? This cannot be undone.`)) return;
+  try {
+    await api('/api/decks/' + encodeURIComponent(id), { method: 'DELETE' });
+    delete state.decks[id];
+    renderDecks();
+  } catch (err) {
+    showToast('Could not delete deck: ' + err.message);
+  }
+}
+
+// ─── DECK MANAGEMENT ───────────────────────────────────────────────────
+function renderManage() {
+  const deck = state.decks[state.currentDeckId];
+  if (!deck) return showDecks();
+
+  document.getElementById('manageTitle').textContent = deck.name;
+  document.getElementById('cardsLabel').textContent = `Cards · ${deck.cards.length}`;
+
+  const list = document.getElementById('cardList');
+  const empty = document.getElementById('cardEmpty');
+  const studyBtn = document.getElementById('studyBtn');
+
+  studyBtn.disabled = deck.cards.length === 0;
+  studyBtn.style.opacity = deck.cards.length === 0 ? '0.4' : '1';
+  studyBtn.style.cursor = deck.cards.length === 0 ? 'not-allowed' : 'pointer';
+
+  if (deck.cards.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    list.innerHTML = deck.cards.map((c, idx) => `
+      <div class="card-row">
+        <div class="front">${escapeHtml(c.front)}</div>
+        <div class="back">${escapeHtml(c.back)}</div>
+        <button class="btn-ghost" onclick="deleteCard(${idx})">Delete</button>
+      </div>
+    `).join('');
+  }
+}
+
+async function addCard() {
+  const front = document.getElementById('frontInput').value.trim();
+  const back = document.getElementById('backInput').value.trim();
+  if (!front || !back) {
+    alert('Both front and back are required.');
+    return;
+  }
+  try {
+    const updated = await api(
+      '/api/decks/' + encodeURIComponent(state.currentDeckId) + '/cards',
+      { method: 'POST', body: JSON.stringify({ front, back }) }
+    );
+    state.decks[updated.id] = updated;
+    document.getElementById('frontInput').value = '';
+    document.getElementById('backInput').value = '';
+    document.getElementById('frontInput').focus();
+    renderManage();
+  } catch (err) {
+    showToast('Could not add card: ' + err.message);
+  }
+}
+
+async function deleteCard(idx) {
+  try {
+    const updated = await api(
+      '/api/decks/' + encodeURIComponent(state.currentDeckId) + '/cards/' + idx,
+      { method: 'DELETE' }
+    );
+    state.decks[updated.id] = updated;
+    renderManage();
+  } catch (err) {
+    showToast('Could not delete card: ' + err.message);
+  }
+}
+
+// ─── STUDY SESSION ─────────────────────────────────────────────────────
+function startStudy() {
+  const deck = state.decks[state.currentDeckId];
+  if (!deck || deck.cards.length === 0) return;
+
+  // Shuffle a copy of indices
+  const order = deck.cards.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+
+  state.studySession = {
+    order,
+    index: 0,
+    correct: 0,
+    wrong: 0,
+    flipped: false
+  };
+
+  document.getElementById('studyActive').style.display = 'block';
+  document.getElementById('studyComplete').style.display = 'none';
+  renderStudyCard();
+  showView('study');
+}
+
+function renderStudyCard() {
+  const session = state.studySession;
+  const deck = state.decks[state.currentDeckId];
+  const cardIdx = session.order[session.index];
+  const card = deck.cards[cardIdx];
+
+  document.getElementById('cardCounter').textContent = `${String(session.index + 1).padStart(2, '0')} / ${String(session.order.length).padStart(2, '0')}`;
+  document.getElementById('studyProgress').textContent =
+    `${session.index + 1} of ${session.order.length} · ✓ ${session.correct} · ✗ ${session.wrong}`;
+
+  const fc = document.getElementById('flashcard');
+  const wasFlipped = fc.classList.contains('flipped');
+  fc.classList.remove('flipped');
+  session.flipped = false;
+
+  const writeContent = () => {
+    document.getElementById('frontText').textContent = card.front;
+    document.getElementById('backText').textContent = card.back;
+  };
+
+  // If we were showing the back, wait until the card is rotated edge-on
+  // (mid-transition) before swapping text so the next answer isn't visible
+  // during the flip-back. CSS flip duration is 0.7s.
+  if (wasFlipped) {
+    setTimeout(writeContent, 350);
+  } else {
+    writeContent();
+  }
+
+  const pct = (session.index / session.order.length) * 100;
+  document.getElementById('progressFill').style.transform = `scaleX(${pct / 100})`;
+}
+
+function flipCard() {
+  const session = state.studySession;
+  if (!session) return;
+  session.flipped = !session.flipped;
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function markCard(correct) {
+  const session = state.studySession;
+  if (!session) return;
+  const deck = state.decks[state.currentDeckId];
+
+  if (correct) {
+    session.correct++;
+    deck.stats.correct++;
+  } else {
+    session.wrong++;
+    deck.stats.wrong++;
+  }
+
+  api('/api/decks/' + encodeURIComponent(state.currentDeckId) + '/stats', {
+    method: 'POST',
+    body: JSON.stringify(correct ? { correct: 1 } : { wrong: 1 })
+  }).catch(err => showToast('Could not save progress: ' + err.message));
+
+  session.index++;
+  if (session.index >= session.order.length) {
+    finishStudy();
+  } else {
+    renderStudyCard();
+  }
+}
+
+function finishStudy() {
+  const session = state.studySession;
+  const total = session.order.length;
+  const pct = total === 0 ? 0 : Math.round((session.correct / total) * 100);
+
+  document.getElementById('progressFill').style.transform = 'scaleX(1)';
+  document.getElementById('studyActive').style.display = 'none';
+  document.getElementById('studyComplete').style.display = 'block';
+  document.getElementById('completeSummary').innerHTML =
+    `<strong>${session.correct}</strong> right · <strong>${session.wrong}</strong> wrong · <strong>${pct}%</strong> accuracy`;
+}
+
+function endStudy() {
+  state.studySession = null;
+  if (state.currentDeckId) {
+    renderManage();
+    showView('manage');
+  } else {
+    showDecks();
+  }
+}
+
+// ─── IMPORT / EXPORT ───────────────────────────────────────────────────
+async function exportData() {
+  try {
+    const list = await api('/api/decks');
+    const data = JSON.stringify(list, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const date = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `cardex-backup-${date}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    showToast('Could not export: ' + err.message);
+  }
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    let imported;
+    try {
+      imported = JSON.parse(e.target.result);
+    } catch (err) {
+      alert('Could not read that backup file: ' + err.message);
+      event.target.value = '';
+      return;
+    }
+    if (!confirm('This will replace ALL current decks with the backup. Continue?')) {
+      event.target.value = '';
+      return;
+    }
+    const deckList = Array.isArray(imported) ? imported : Object.values(imported || {});
+    try {
+      const existing = await api('/api/decks');
+      for (const d of existing) {
+        await api('/api/decks/' + encodeURIComponent(d.id), { method: 'DELETE' });
+      }
+      for (const d of deckList) {
+        if (!d || !d.name) continue;
+        const fresh = await api('/api/decks', {
+          method: 'POST',
+          body: JSON.stringify({ name: d.name })
+        });
+        for (const card of (d.cards || [])) {
+          if (!card || !card.front || !card.back) continue;
+          await api('/api/decks/' + encodeURIComponent(fresh.id) + '/cards', {
+            method: 'POST',
+            body: JSON.stringify({ front: card.front, back: card.back })
+          });
+        }
+        const correct = d.stats && d.stats.correct ? d.stats.correct : 0;
+        const wrong = d.stats && d.stats.wrong ? d.stats.wrong : 0;
+        if (correct || wrong) {
+          await api('/api/decks/' + encodeURIComponent(fresh.id) + '/stats', {
+            method: 'POST',
+            body: JSON.stringify({ correct, wrong })
+          });
+        }
+      }
+      await loadData();
+      renderDecks();
+      showDecks();
+      showToast('Import complete', 'ok');
+    } catch (err) {
+      showToast('Import failed: ' + err.message);
+      await loadData();
+      renderDecks();
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ─── UTILITIES ─────────────────────────────────────────────────────────
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  // Don't fire shortcuts when typing in inputs
+  if (e.target.matches('input, textarea')) return;
+
+  if (state.studySession && document.getElementById('view-study').classList.contains('active')) {
+    if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+    else if (e.key === 'ArrowRight' || e.key === '2') { markCard(true); }
+    else if (e.key === 'ArrowLeft' || e.key === '1') { markCard(false); }
+  }
+});
+
+// Modal: Enter submits, Escape closes
+document.getElementById('newDeckName').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') createDeck();
+  if (e.key === 'Escape') closeNewDeckModal();
+});
+
+// ─── INIT ──────────────────────────────────────────────────────────────
+(async () => {
+  await loadData();
+  renderDecks();
+})();
+</script>
+
+</body>
+</html>

@@ -80,6 +80,66 @@
       "front": "cerrado",
       "back": "closed",
       "created": 1780346117267
+    },
+    {
+      "front": "hija",
+      "back": "daughter",
+      "created": 1780346634133
+    },
+    {
+      "front": "barato",
+      "back": "cheap",
+      "created": 1780346642051
+    },
+    {
+      "front": "Yo tengo",
+      "back": "I have",
+      "created": 1780346683819
+    },
+    {
+      "front": "Yo como",
+      "back": "I eat",
+      "created": 1780346712157
+    },
+    {
+      "front": "tú comes",
+      "back": "you eat",
+      "created": 1780346728312
+    },
+    {
+      "front": "él come",
+      "back": "he eats",
+      "created": 1780346738061
+    },
+    {
+      "front": "reloj",
+      "back": "watch/clock",
+      "created": 1780346769578
+    },
+    {
+      "front": "aquí",
+      "back": "here",
+      "created": 1780346862488
+    },
+    {
+      "front": "tienda",
+      "back": "store",
+      "created": 1780346939524
+    },
+    {
+      "front": "pagar",
+      "back": "to pay",
+      "created": 1780346984227
+    },
+    {
+      "front": "tú lees",
+      "back": "you read",
+      "created": 1780347065450
+    },
+    {
+      "front": "yo bebo",
+      "back": "I drink",
+      "created": 1780347094827
     }
   ]
 }
